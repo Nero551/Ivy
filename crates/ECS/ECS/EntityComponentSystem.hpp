@@ -53,7 +53,11 @@ struct EntityComponentSystem
 
     Entity& GetEntity(EntityID id)
     {
-        return *m_Entities[id.Index];
+        if (m_Ids.IsAcquired(id))
+        {
+            return *m_Entities[id.Index];
+        }
+        D::Log::Error("Entity Doesn't exist.");
     }
 
     Entity& GetActiveEntity(decltype(EntityID::Index) id)

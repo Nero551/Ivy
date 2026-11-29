@@ -254,19 +254,11 @@ M::Function<M::Matrix<sizeof...(Is), sizeof...(Is), O>, Is...> Hessian(const M::
     return M::Jacobian(M::Gradient(f));
 }
 
-template <typename T> struct Compo : T
-{
-};
-
-template <typename T>
-concept IsCompo = U::IsTSpec<T, Compo>;
-
 inline void Test()
 {
     //TODO: make components use templates instead of inheritance (ex: Component<Transform3D>) instead of Transform3D : Component
     //TODO: rework vectors to support future k-vectors (watch zero to geo)
     //TODO: currently partial derivative only supports multi float inputs, no vector, quaternion, etc. do that.
-    //TODO: find cat wallpapers/
 }
 
 } // namespace Sketch

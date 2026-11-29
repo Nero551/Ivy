@@ -5,20 +5,20 @@
 namespace Protos::Bencher
 {
 using namespace Ivy;
-struct A : ECS::Component
+struct A
 {
     int Number = 10;
 };
-struct B : ECS::Component
+struct B
 {
     int Number = 10;
 };
-struct D : ECS::Component
+struct D
 {
     int Number = 10;
 };
 
-struct G : ECS::Component
+struct G
 {
     int Number = 10;
 };

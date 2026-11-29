@@ -13,7 +13,7 @@
 
 namespace Ivy::CMP
 {
-struct Camera : ECS::Component
+struct Camera
 {
     float FOV = 45.0f;
     float Near = -1;
@@ -35,7 +35,7 @@ struct Camera : ECS::Component
     }
 };
 
-struct Light : ECS::Component
+struct Light
 {
     LightType Type = LightType::Directional;
     M::Vector<3> Color = M::Vector<3>{1};
@@ -51,12 +51,12 @@ struct Light : ECS::Component
     float OuterCutOff = M::Rad(17.5f);
 };
 
-struct Material : ECS::Component
+struct Material
 {
     U::CheckedPtr<Asset<G::Material>> Material{"Material Component Has No Material Assigned"};
 };
 
-struct Mesh : ECS::Component
+struct Mesh
 {
     U::CheckedPtr<Asset<G::Mesh>> Mesh{"Mesh Component Has No Mesh Assigned"};
 };

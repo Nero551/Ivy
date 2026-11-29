@@ -12,7 +12,7 @@ struct Camera2D
     static ECS::Entity& Create(ECS::EntityComponentSystem& ecs)
     {
         ECS::Entity& entity = ecs.CreateEntity();
-        std::get<CMP::Camera&>(ecs.Query.SetArchetype<ComponentCombo>(entity)).ProjectionMode =
+        std::get<ECS::Component<CMP::Camera>>(ecs.Query.SetArchetype<ComponentCombo>(entity)).ProjectionMode =
             ProjectionMode::Orthographic;
         return entity;
     }
@@ -24,7 +24,7 @@ struct Camera3D
     static ECS::Entity& Create(ECS::EntityComponentSystem& ecs)
     {
         ECS::Entity& entity = ecs.CreateEntity();
-        auto& camComp = std::get<CMP::Camera&>(ecs.Query.SetArchetype<ComponentCombo>(entity));
+        auto& camComp = std::get<ECS::Component<CMP::Camera>>(ecs.Query.SetArchetype<ComponentCombo>(entity));
         camComp.ProjectionMode = ProjectionMode::Perspective;
         camComp.Near = 0.1f;
         camComp.Far = 100.0f;

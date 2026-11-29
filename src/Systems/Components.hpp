@@ -10,7 +10,7 @@
 namespace Ivy::CMP
 {
 
-struct Transform2D : ECS::Component
+struct Transform2D
 {
     U::Track<M::Vector<2>> Position = M::Vector<2>::Zero();
     U::Track<M::Vector<2>> Scale = M::Vector<2>::One();
@@ -46,7 +46,7 @@ struct Transform2D : ECS::Component
     U::Track<M::Vector<2>> GlobalScale = M::Vector<2>::One();
 };
 
-struct Transform3D : ECS::Component
+struct Transform3D
 {
     U::Track<M::Vector<3>> Position = M::Vector<3>::Zero();
     U::Track<M::Quaternion<>> Rotation = M::Quaternion<>::Identity();

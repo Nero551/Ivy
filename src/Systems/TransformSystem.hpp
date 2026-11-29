@@ -3,6 +3,7 @@
 #include "Core/Res.hpp"
 
 #include "Core/World.hpp"
+#include "ECS/Component.hpp"
 #include "ECS/Entity.hpp"
 #include "Systems/Components.hpp"
 #include "Utilities/CheckedPtr.hpp"
@@ -21,8 +22,8 @@ struct TransformSystemState
 namespace
 {
 
-inline void Do2D(
-    U::CheckedPtr<CMP::Transform2D> transform2D, U::CheckedPtr<CMP::Transform2D> parentTransform2D)
+inline void Do2D(U::CheckedPtr<ECS::Component<CMP::Transform2D>> transform2D,
+    U::CheckedPtr<ECS::Component<CMP::Transform2D>> parentTransform2D)
 {
     if (!transform2D)
     {
@@ -44,8 +45,8 @@ inline void Do2D(
 
     parentTransform2D = transform2D;
 }
-inline void Do3D(
-    U::CheckedPtr<CMP::Transform3D> transform3D, U::CheckedPtr<CMP::Transform3D> parentTransform3D)
+inline void Do3D(U::CheckedPtr<ECS::Component<CMP::Transform3D>> transform3D,
+    U::CheckedPtr<ECS::Component<CMP::Transform3D>> parentTransform3D)
 {
     if (!transform3D)
     {
@@ -79,13 +80,13 @@ inline void Update_Transform(
         state.EcsVersion = ecs.Version;
     }
 
-    U::CheckedPtr<CMP::Transform2D> parentTransform2D = nullptr;
-    U::CheckedPtr<CMP::Transform3D> parentTransform3D = nullptr;
+    U::CheckedPtr<ECS::Component<CMP::Transform2D>> parentTransform2D = nullptr;
+    U::CheckedPtr<ECS::Component<CMP::Transform3D>> parentTransform3D = nullptr;
     for (U::CheckedPtr<ECS::Entity> descendant : state.Descendants)
     {
         auto& entity = *descendant;
-        U::CheckedPtr<ECS::Entity> parent = entity.TryFindParent();
-        U::CheckedPtr<CMP::Transform2D> transform2D = ecs.Query.TryGetComponent<CMP::Transform2D>(entity);
+        auto parent = entity.TryFindParent();
+        auto transform2D = ecs.Query.TryGetComponent<CMP::Transform2D>(entity);
         if (transform2D)
         {
             if (parent)
@@ -100,7 +101,7 @@ inline void Update_Transform(
             {
                 parentTransform3D = ecs.Query.TryGetComponent<CMP::Transform3D>(*parent);
             }
-            U::CheckedPtr<CMP::Transform3D> transform3D = ecs.Query.TryGetComponent<CMP::Transform3D>(entity);
+            auto transform3D = ecs.Query.TryGetComponent<CMP::Transform3D>(entity);
             Do3D(transform3D, parentTransform3D);
         }
     };

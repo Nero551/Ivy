@@ -4,7 +4,7 @@
 namespace Ivy::ECS
 {
 
-struct Component
+template <typename T> struct Component : T
 {
 };
 

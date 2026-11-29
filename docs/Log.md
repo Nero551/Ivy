@@ -191,4 +191,8 @@ A chronological record of Ivy's weekly progress. Entries reflect what I worked o
 
 ### Week 21 · November 20–27
 
-- partial & directional derivatives, grad, div, curl, laplacian, jacobian, curvature.
+- partial & directional derivatives, grad, div, curl, laplacian, jacobian, curvature, hessian.
+
+---
+
+### Week 22 · November 28 – December 5

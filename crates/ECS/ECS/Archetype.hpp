@@ -29,10 +29,10 @@ struct IArchetype
     virtual void* GetTypeErased(const Entity& entity, Signature typeSig) = 0;
 };
 
-template <typename... Args> requires(U::AreUnique<Args...> && (std::derived_from<Args, Component> && ...))
+template <typename... Args> requires(U::AreUnique<Args...>)
 struct Archetype : IArchetype
 {
-    using ComponentCombo = std::tuple<Args...>;
+    using ComponentCombo = std::tuple<Component<Args>...>;
     U::SparseSetAoS<ComponentCombo, decltype(EntityID::Index)> m_Data{};
     Archetype()
     {
@@ -48,7 +48,7 @@ struct Archetype : IArchetype
         Base = reinterpret_cast<std::byte*>(m_Data.DenseData().data());
     }
 
-    std::tuple<Args...>& Add(const Entity& entity)
+    ComponentCombo& Add(const Entity& entity)
     {
         auto& tuple = (*m_Data.Emplace(entity.GetId().Index)).Value;
         Size = m_Data.Size();
@@ -59,7 +59,7 @@ struct Archetype : IArchetype
     template <typename T> size_t GetOffset(const typename U::SparseSetAoS<ComponentCombo>::Entry& entry)
     {
         const std::byte* base = reinterpret_cast<const std::byte*>(&entry);
-        const std::byte* component = reinterpret_cast<const std::byte*>(&std::get<T>(entry.Value));
+        const std::byte* component = reinterpret_cast<const std::byte*>(&std::get<Component<T>>(entry.Value));
 
         return component - base;
     }
@@ -85,7 +85,7 @@ struct Archetype : IArchetype
         {
             if (typeSig == MakeSignature<T>())
             {
-                result = static_cast<void*>(&std::get<T>(components));
+                result = static_cast<void*>(&std::get<Component<T>>(components));
             }
         };
 
@@ -94,7 +94,7 @@ struct Archetype : IArchetype
         return result;
     }
 
-    std::tuple<Args...>& Get(const Entity& entity)
+    ComponentCombo& Get(const Entity& entity)
     {
         D::Log::Assert(m_Data.Contains(entity.GetId().Index), "Archetype: [ ", typeid(Args).name()...,
             " ] doesn't contain entity: ", entity.GetId());
@@ -105,7 +105,7 @@ struct Archetype : IArchetype
     {
         D::Log::Assert(m_Data.Contains(entity.GetId().Index), "Archetype: [ ", typeid(Args).name()...,
             " ] doesn't contain entity: ", entity.GetId());
-        return std::get<T>(m_Data[entity.GetId().Index]);
+        return std::get<Component<T>>(m_Data[entity.GetId().Index]);
     }
 };
 } // namespace Ivy::ECS
