@@ -44,7 +44,7 @@ xmake run IvyTests
 ./scripts/bench.sh
 ```
 
-### Generate Documentatiofor some reason, i had component wise vector scalar addition? that is not even mathematically defined. fixed that.n
+### Generate Documentation
 
 ```bash
 ./scripts/docs.sh

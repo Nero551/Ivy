@@ -7,16 +7,16 @@ using namespace Ivy::ECS;
 
 namespace
 {
-struct CompA : Component
+struct CompA
 {
 };
-struct CompB : Component
+struct CompB
 {
 };
-struct CompC : Component
+struct CompC
 {
 };
-struct CompD : Component
+struct CompD
 {
 };
 } // namespace

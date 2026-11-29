@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Diagnostics/Log.hpp"
+#include "ECS/Component.hpp"
 #include "Math/Common/Constants.hpp"
 #include "Math/Common/Exponentials.hpp"
 #include "Math/Common/Logarithms.hpp"
@@ -256,7 +257,7 @@ M::Function<M::Matrix<sizeof...(Is), sizeof...(Is), O>, Is...> Hessian(const M::
 
 inline void Test()
 {
-    //TODO: make components use templates instead of inheritance (ex: Component<Transform3D>) instead of Transform3D : Component
+
     //TODO: rework vectors to support future k-vectors (watch zero to geo)
     //TODO: currently partial derivative only supports multi float inputs, no vector, quaternion, etc. do that.
 }

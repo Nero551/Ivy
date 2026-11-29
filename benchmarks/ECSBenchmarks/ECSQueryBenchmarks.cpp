@@ -11,15 +11,15 @@ using namespace Ivy::ECS;
 namespace
 {
 
-struct Position : Component
+struct Position
 {
     float x = 0, y = 0, z = 0;
 };
-struct Velocity : Component
+struct Velocity
 {
     float x = 1, y = 0, z = 0;
 };
-struct Health : Component
+struct Health
 {
     int hp = 100;
 };
