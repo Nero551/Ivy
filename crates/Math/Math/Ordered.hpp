@@ -20,6 +20,8 @@ template <typename... Args> struct Ordered
 
     static constexpr size_t Size = std::tuple_size_v<std::tuple<Args...>>;
 
+    constexpr Ordered() = default;
+
     constexpr Ordered(const Args&... args) : m_Values(args...) {}
 
     template <typename Function> constexpr decltype(auto) Apply(Function&& function) const
@@ -83,8 +85,8 @@ template <typename... Args> struct Ordered
     }
 
     template <typename T>
-    Ordered<SubtractionResult<T, Args>...> constexpr operator-(const T& value) const
-        requires(Subtractive<T, Args> && ...)
+    Ordered<SubtractionResult<Args, T>...> constexpr operator-(const T& value) const
+        requires(Subtractive<Args, T> && ...)
     {
         return Apply([value](const Args... args) { return Ordered{(args - value)...}; });
     }

@@ -3,6 +3,7 @@
 #include "Core/Engine.hpp"
 #include "Core/Plugin.hpp"
 #include "Core/SystemManager.hpp"
+#include "Diagnostics/Log.hpp"
 #include "Platform/Global.hpp"
 #include "Plugins.hpp"
 #include "Systems/AssetServer.hpp"
@@ -29,7 +30,7 @@ int main(const int argc, char* argv[])
     }
 
     Sketch::Test();
-    // return 0;
+    return 0;
 
     Platform::Initialize();
 

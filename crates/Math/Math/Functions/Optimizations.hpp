@@ -3,6 +3,7 @@
 #include "Math/Common/Random.hpp"
 #include "Math/Functions/Differentiation.hpp"
 #include "Math/Functions/Function.hpp"
+#include "Math/Matrix/Matrices.hpp"
 #include "Math/OperationTraits.hpp"
 #include "Math/Ordered.hpp"
 #include "Math/Scalar.hpp"
@@ -117,4 +118,11 @@ M::Function<I, I> Curvature(const M::Function<O, I>& f) requires(requires(O out)
     auto tangentDerivative = M::Derivative(unitTangent);
     return tangentDerivative.template Op<&O::Magnitude>() / derivative.template Op<&O::Magnitude>();
 }
+
+template <M::Scalar O, M::Scalar... Is>
+M::Function<M::Matrix<sizeof...(Is), sizeof...(Is), O>, Is...> Hessian(const M::Function<O, Is...>& f)
+{
+    return M::Jacobian(M::Gradient(f));
+}
+
 } // namespace Ivy::M

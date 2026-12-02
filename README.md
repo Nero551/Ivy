@@ -35,7 +35,7 @@ xmake run Ivy
 ### Run Tests
 
 ```bash
-xmake run IvyTests
+xmake run Ivy.Tests
 ```
 
 ### Run Benchmarks
@@ -44,7 +44,7 @@ xmake run IvyTests
 ./scripts/bench.sh
 ```
 
-### Generate Documentation
+### Docs
 
 ```bash
 ./scripts/docs.sh

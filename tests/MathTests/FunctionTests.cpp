@@ -156,51 +156,51 @@ TEST(Differentiation, AverageRateOfChange)
 TEST(Integration, LinearFunction)
 {
     Function<float, float> f = [](float x) { return x; };
-    EXPECT_NEAR(Integrate(f, 0.0f, 0.001f)(2.0f), 2.0f, 1e-3f);
-    EXPECT_NEAR(Integrate(f, -1.0f, 0.001f)(1.0f), 0.0f, 1e-3f);
+    EXPECT_NEAR(Integral(f, 0.0f, 0.001f)(2.0f), 2.0f, 1e-3f);
+    EXPECT_NEAR(Integral(f, -1.0f, 0.001f)(1.0f), 0.0f, 1e-3f);
 }
 
 TEST(Integration, Quadratic)
 {
     Function<float, float> f = [](float x) { return x * x; };
-    EXPECT_NEAR(Integrate(f, 0.0f, 0.001f)(1.0f), 1.0f / 3.0f, 1e-3f);
+    EXPECT_NEAR(Integral(f, 0.0f, 0.001f)(1.0f), 1.0f / 3.0f, 1e-3f);
 }
 
 TEST(Integration, AllMethodsAgree)
 {
     Function<float, float> f = [](float x) { return x * x; };
     const float expected = 1.0f / 3.0f;
-    EXPECT_NEAR(Integrate(f, 0.0f, 0.001f, IntegrationMethod::Left)(1.0f), expected, 1e-3f);
-    EXPECT_NEAR(Integrate(f, 0.0f, 0.001f, IntegrationMethod::Right)(1.0f), expected, 1e-3f);
-    EXPECT_NEAR(Integrate(f, 0.0f, 0.001f, IntegrationMethod::Midpoint)(1.0f), expected, 1e-3f);
-    EXPECT_NEAR(Integrate(f, 0.0f, 0.001f, IntegrationMethod::Trapezoid)(1.0f), expected, 1e-3f);
+    EXPECT_NEAR(Integral(f, 0.0f, 0.001f, IntegrationMethod::Left)(1.0f), expected, 1e-3f);
+    EXPECT_NEAR(Integral(f, 0.0f, 0.001f, IntegrationMethod::Right)(1.0f), expected, 1e-3f);
+    EXPECT_NEAR(Integral(f, 0.0f, 0.001f, IntegrationMethod::Midpoint)(1.0f), expected, 1e-3f);
+    EXPECT_NEAR(Integral(f, 0.0f, 0.001f, IntegrationMethod::Trapezoid)(1.0f), expected, 1e-3f);
 }
 
 TEST(Integration, UpperLessThanLowerReturnsZero)
 {
-    // Documented behavior: Integrate only walks forward from the lower bound.
+    // Documented behavior: Integral only walks forward from the lower bound.
     Function<float, float> f = [](float x) { return x; };
-    EXPECT_FLOAT_EQ(Integrate(f, 2.0f, 0.1f)(1.0f), 0.0f);
+    EXPECT_FLOAT_EQ(Integral(f, 2.0f, 0.1f)(1.0f), 0.0f);
 }
 
 TEST(Integration, UpperEqualsLowerReturnsZero)
 {
     Function<float, float> f = [](float x) { return x * x; };
-    EXPECT_FLOAT_EQ(Integrate(f, 0.5f, 0.01f)(0.5f), 0.0f);
+    EXPECT_FLOAT_EQ(Integral(f, 0.5f, 0.01f)(0.5f), 0.0f);
 }
 
 TEST(Integration, SinglePartialStep)
 {
     // dx > interval -> one step with the remaining width.
     Function<float, float> f = [](float) { return 1.0f; };
-    EXPECT_NEAR(Integrate(f, 0.0f, 1.0f)(0.5f), 0.5f, 1e-5f);
+    EXPECT_NEAR(Integral(f, 0.0f, 1.0f)(0.5f), 0.5f, 1e-5f);
 }
 
 TEST(Integration, PartialLastStep)
 {
     // dx = 0.3, interval 1.0 -> steps 0.3, 0.3, 0.3, 0.1.
     Function<float, float> f = [](float) { return 1.0f; };
-    EXPECT_NEAR(Integrate(f, 0.0f, 0.3f)(1.0f), 1.0f, 1e-4f);
+    EXPECT_NEAR(Integral(f, 0.0f, 0.3f)(1.0f), 1.0f, 1e-4f);
 }
 
 TEST(Integration, AverageConstant)

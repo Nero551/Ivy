@@ -1,31 +1,20 @@
 #pragma once
 
 #include "Diagnostics/Log.hpp"
-#include "ECS/Component.hpp"
 #include "Math/Common/Constants.hpp"
-#include "Math/Common/Exponentials.hpp"
-#include "Math/Common/Logarithms.hpp"
 #include "Math/Functions/Differentiation.hpp"
 #include "Math/Functions/Function.hpp"
-#include "Math/Functions/Optimizations.hpp"
-#include "Math/Matrix/Matrices.hpp"
+#include "Math/Functions/Integration.hpp"
 #include "Math/Scalar.hpp"
 #include "Math/Set.hpp"
-#include "Math/Traits.hpp"
 #include "Math/Vector/Vectors.hpp"
-#include "Utilities/IsSpecialization.hpp"
 #include <array>
 #include <cmath>
 #include <concepts>
 #include <cstddef>
-#include <cstdlib>
-#include <iostream>
 #include <ostream>
 #include <string>
-#include <tuple>
-#include <type_traits>
 #include <utility>
-
 namespace Ivy::M
 {
 }; // namespace Ivy::M
@@ -45,14 +34,6 @@ namespace Sketch
 //TODO: all this time i been thinking how to make cpu side more automatic for graphics. \
 //i should be thinking about how to make cpu -> gpu pipeline easier to MODIFY and use. not make gpu/shaders as automatic as possible.
 
-// TODO: define VariableCount trait. 1 for floats,double,int,etc, then each math type specifies its number of variables. \
-// this will be needed for partial derivatives specifically.
-//
-//TODO: concepts i might need: IsQuaternion, IsVector, IsComplex, IsMatrix, IsODE, IsFunction, IsMathTuple, IsLinearEq, IsLinearSys etc \
-// define them using the IsSpec family in Utilities/IsSpecialization.hpp
-//
-// TODO: prevent math tuples from being `input-able to Function.
-//
 // TODO: setup custom clang-tidy module/ check (IvyTidy)
 //TODO: new performance bottleneck: renderer. use gpu rendering, compute shaders
 
@@ -61,9 +42,7 @@ namespace Sketch
 //
 // TODO: automatic differentiation via dual numbers.
 //
-// TODO: tracy is not working, the macro which defines it when debug mode doesn't work.
-//
-//? as for thread safety. i think that should be integrated into the engine/ecs itself.
+//? as for thread safety. i think that should be Integrald into the engine/ecs itself.
 //? think about deferred structural changes. for example, AddEntity() checks if any threads are reading, if yes. defer the change till after.
 
 //TODO: cool names for my stuff. ex: "Flow" for physics library. "Bloom" for graphics library, "Curl" for math library, etc.
@@ -250,16 +229,29 @@ static M::Set<int> Z = [](int x) { return true; };
 static M::Set<float> R = [](float x) { return true; };
 
 template <M::Scalar O, M::Scalar... Is>
-M::Function<M::Matrix<sizeof...(Is), sizeof...(Is), O>, Is...> Hessian(const M::Function<O, Is...>& f)
+M::Function<O, O> LineIntegral(const M::Function<O, Is...>& f,
+    const M::Function<M::Vector<sizeof...(Is), O>, O>& c, O lowerBound, O dx = 0.001f)
 {
-    return M::Jacobian(M::Gradient(f));
-}
+    auto cprime = M::Derivative(c, dx);
+    M::Function<O, O> eval = [f, c, cprime](O t)
+    {
+        return [f, c, t, cprime]<size_t... Indices>(std::index_sequence<Indices...>)
+        { return f(c(t)(Indices)...) * (cprime(t)).Magnitude(); }(std::index_sequence_for<Is...>{});
+    };
+
+    return M::Integral(eval, lowerBound, dx);
+};
 
 inline void Test()
 {
 
     //TODO: rework vectors to support future k-vectors (watch zero to geo)
     //TODO: currently partial derivative only supports multi float inputs, no vector, quaternion, etc. do that.
+    //
+    M::Function<float, float, float> f = [](float x, float y) { return x * x + y * y; };
+    M::Function<M::Vector<2>, float> c = [](float t) { return M::Vector<2>{2 * std::cos(t), std::sin(t)}; };
+
+    D::Log::Info(LineIntegral(f, c, 0.0f)(2.0f * M::PI));
 }
 
 } // namespace Sketch

@@ -82,11 +82,11 @@ BENCHMARK(BM_AverageRateOfChange);
 // Integration
 // =====================================================================
 
-static void BM_Integrate_Midpoint(benchmark::State& state)
+static void BM_Integral_Midpoint(benchmark::State& state)
 {
     Function<float, float> f = [](float x) { return x * x; };
     const float dx = 1.0f / static_cast<float>(state.range(0));
-    auto F = Integrate(f, 0.0f, dx, IntegrationMethod::Midpoint);
+    auto F = Integral(f, 0.0f, dx, IntegrationMethod::Midpoint);
     for (auto _ : state)
     {
         auto r = F(1.0f);
@@ -94,13 +94,13 @@ static void BM_Integrate_Midpoint(benchmark::State& state)
     }
     state.counters["steps"] = state.range(0);
 }
-BENCHMARK(BM_Integrate_Midpoint)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
+BENCHMARK(BM_Integral_Midpoint)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
 
-static void BM_Integrate_Trapezoid(benchmark::State& state)
+static void BM_Integral_Trapezoid(benchmark::State& state)
 {
     Function<float, float> f = [](float x) { return x * x; };
     const float dx = 1.0f / static_cast<float>(state.range(0));
-    auto F = Integrate(f, 0.0f, dx, IntegrationMethod::Trapezoid);
+    auto F = Integral(f, 0.0f, dx, IntegrationMethod::Trapezoid);
     for (auto _ : state)
     {
         auto r = F(1.0f);
@@ -108,13 +108,13 @@ static void BM_Integrate_Trapezoid(benchmark::State& state)
     }
     state.counters["steps"] = state.range(0);
 }
-BENCHMARK(BM_Integrate_Trapezoid)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
+BENCHMARK(BM_Integral_Trapezoid)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
 
-static void BM_Integrate_Left(benchmark::State& state)
+static void BM_Integral_Left(benchmark::State& state)
 {
     Function<float, float> f = [](float x) { return x * x; };
     const float dx = 1.0f / static_cast<float>(state.range(0));
-    auto F = Integrate(f, 0.0f, dx, IntegrationMethod::Left);
+    auto F = Integral(f, 0.0f, dx, IntegrationMethod::Left);
     for (auto _ : state)
     {
         auto r = F(1.0f);
@@ -122,13 +122,13 @@ static void BM_Integrate_Left(benchmark::State& state)
     }
     state.counters["steps"] = state.range(0);
 }
-BENCHMARK(BM_Integrate_Left)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
+BENCHMARK(BM_Integral_Left)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
 
-static void BM_Integrate_Right(benchmark::State& state)
+static void BM_Integral_Right(benchmark::State& state)
 {
     Function<float, float> f = [](float x) { return x * x; };
     const float dx = 1.0f / static_cast<float>(state.range(0));
-    auto F = Integrate(f, 0.0f, dx, IntegrationMethod::Right);
+    auto F = Integral(f, 0.0f, dx, IntegrationMethod::Right);
     for (auto _ : state)
     {
         auto r = F(1.0f);
@@ -136,7 +136,7 @@ static void BM_Integrate_Right(benchmark::State& state)
     }
     state.counters["steps"] = state.range(0);
 }
-BENCHMARK(BM_Integrate_Right)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
+BENCHMARK(BM_Integral_Right)->Arg(10)->Arg(100)->Arg(1000)->Arg(10000);
 
 // =====================================================================
 // Inverse / Newton

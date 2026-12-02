@@ -20,7 +20,7 @@ template <typename Input, typename Output>
 Output Average(const Function<Input, Output>& f, const Input start, const Input end)
     requires(Scalar<Input> && Additive<Output, Output> && Divisible<Output, Input>)
 {
-    return Integrate(f, start)(end) / (end - start);
+    return Integral(f, start)(end) / (end - start);
 }
 
 /**
@@ -31,7 +31,7 @@ Output Average(const Function<Input, Output>& f, const Input start, const Input 
  * @return A function whose value is the integral from lowerBound to its input.
  */
 template <typename Output, Scalar Input>
-Function<Output, Input> Integrate(const Function<Output, Input>& f, Input lowerBound, Input dx = EPSILON,
+Function<Output, Input> Integral(const Function<Output, Input>& f, Input lowerBound, Input dx = EPSILON,
     IntegrationMethod method = IntegrationMethod::Midpoint)
     requires(Additive<Output, Output> && Multiplicative<Output, Input> && Divisible<Output, Input>)
 {
