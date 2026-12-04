@@ -230,7 +230,8 @@ static M::Set<float> R = [](float x) { return true; };
 
 template <M::Scalar O, M::Scalar... Is>
 M::Function<O, O> LineIntegral(const M::Function<O, Is...>& f,
-    const M::Function<M::Vector<sizeof...(Is), O>, O>& c, O lowerBound, O dx = 0.001f)
+    const M::Function<M::Vector<sizeof...(Is), O>, O>& c, O lowerBound, O dx = 0.001f,
+    M::IntegrationMethod method = M::IntegrationMethod::Midpoint)
 {
     auto cprime = M::Derivative(c, dx);
     M::Function<O, O> eval = [f, c, cprime](O t)
@@ -239,7 +240,7 @@ M::Function<O, O> LineIntegral(const M::Function<O, Is...>& f,
         { return f(c(t)(Indices)...) * (cprime(t)).Magnitude(); }(std::index_sequence_for<Is...>{});
     };
 
-    return M::Integral(eval, lowerBound, dx);
+    return M::Integral(eval, lowerBound, dx, method);
 };
 
 inline void Test()
@@ -248,10 +249,15 @@ inline void Test()
     //TODO: rework vectors to support future k-vectors (watch zero to geo)
     //TODO: currently partial derivative only supports multi float inputs, no vector, quaternion, etc. do that.
     //
-    M::Function<float, float, float> f = [](float x, float y) { return x * x + y * y; };
-    M::Function<M::Vector<2>, float> c = [](float t) { return M::Vector<2>{2 * std::cos(t), std::sin(t)}; };
+    M::Function<float, float, float> f = [](float x, float y) { return x + y * y; };
+    M::Function<M::Vector<2>, float> c = [](float t) { return 2 * M::Vector<2>{std::cos(t), std::sin(t)}; };
+    M::Function<M::Vector<2>, float> c2 = [](float t) { return M::Vector<2>{0, 2 - t}; };
+    M::Function<M::Vector<2>, float> c3 = [](float t) { return M::Vector<2>{t, 0}; };
 
-    D::Log::Info(LineIntegral(f, c, 0.0f)(2.0f * M::PI));
+    float l1 = LineIntegral(f, c, 0.0f)(M::PI / 2.0f);
+    float l2 = LineIntegral(f, c2, 0.0f)(2);
+    float l3 = LineIntegral(f, c3, 0.0f)(2);
+    D::Log::Info(l1 + l2 + l3);
 }
 
 } // namespace Sketch
