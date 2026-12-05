@@ -196,3 +196,10 @@ A chronological record of Ivy's weekly progress. Entries reflect what I worked o
 ---
 
 ### Week 22 · November 28 – December 5
+
+- switched components from inheritance-based to template-based
+- scalar valued line integral
+
+---
+
+### Week 23 · December 6 – December 13

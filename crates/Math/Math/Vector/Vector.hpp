@@ -5,6 +5,7 @@
 #include "Math/Common/Interpolation.hpp"
 #include "Math/Scalar.hpp"
 #include "Math/Traits.hpp"
+#include "Utilities/IsSpecialization.hpp"
 #include <array>
 #include <concepts>
 #include <ostream>
@@ -294,6 +295,8 @@ template <unsigned int Components, Scalar T = float> struct Vector
     std::array<T, Components> m_Data{0};
 };
 
+template <typename T>
+concept IsVector = U::IsVTSpec<T, Vector>;
 template <M::Scalar T, unsigned int C>
 struct VariableCountTrait<M::Vector<C, T>> : std::integral_constant<unsigned int, C>
 {

@@ -7,6 +7,7 @@
 #include "Math/Functions/Integration.hpp"
 #include "Math/Scalar.hpp"
 #include "Math/Set.hpp"
+#include "Math/Traits.hpp"
 #include "Math/Vector/Vectors.hpp"
 #include <array>
 #include <cmath>
@@ -241,23 +242,34 @@ M::Function<O, O> LineIntegral(const M::Function<O, Is...>& f,
     };
 
     return M::Integral(eval, lowerBound, dx, method);
-};
+}
 
+template <M::IsVector O, M::Scalar... Is>
+M::Function<M::ScalarType<O>, M::ScalarType<O>> LineIntegral(const M::Function<O, Is...>& f,
+    const M::Function<M::Vector<sizeof...(Is), M::ScalarType<O>>, M::ScalarType<O>>& c,
+    M::ScalarType<O> lowerBound, M::ScalarType<O> dx = 0.001f,
+    M::IntegrationMethod method = M::IntegrationMethod::Midpoint)
+{
+    auto cprime = M::Derivative(c, dx);
+    M::Function<M::ScalarType<O>, M::ScalarType<O>> eval = [f, c, cprime](M::ScalarType<O> t)
+    {
+        return [f, c, t, cprime]<size_t... Indices>(std::index_sequence<Indices...>)
+        { return f(c(t)(Indices)...).Dot(cprime(t)); }(std::index_sequence_for<Is...>{});
+    };
+
+    return M::Integral(eval, lowerBound, dx, method);
+}
 inline void Test()
 {
-
     //TODO: rework vectors to support future k-vectors (watch zero to geo)
     //TODO: currently partial derivative only supports multi float inputs, no vector, quaternion, etc. do that.
     //
-    M::Function<float, float, float> f = [](float x, float y) { return x + y * y; };
-    M::Function<M::Vector<2>, float> c = [](float t) { return 2 * M::Vector<2>{std::cos(t), std::sin(t)}; };
-    M::Function<M::Vector<2>, float> c2 = [](float t) { return M::Vector<2>{0, 2 - t}; };
-    M::Function<M::Vector<2>, float> c3 = [](float t) { return M::Vector<2>{t, 0}; };
 
-    float l1 = LineIntegral(f, c, 0.0f)(M::PI / 2.0f);
-    float l2 = LineIntegral(f, c2, 0.0f)(2);
-    float l3 = LineIntegral(f, c3, 0.0f)(2);
-    D::Log::Info(l1 + l2 + l3);
+    M::Function<M::Vector<2>, float, float> f = [](float x, float y) { return M::Vector<2>{1, 2}; };
+    M::Function<M::Vector<2>, float> c = [](float t)
+    { return M::Vector<2>{3 * std::cos(t), 3 * std::sin(t)}; };
+
+    D::Log::Info(LineIntegral(f, c, 0.0f)(M::PI));
 }
 
 } // namespace Sketch
