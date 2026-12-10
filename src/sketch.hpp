@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Diagnostics/Log.hpp"
-#include "Math/Common/Constants.hpp"
+#include "Math/Common/Logarithms.hpp"
 #include "Math/Functions/Differentiation.hpp"
 #include "Math/Functions/Function.hpp"
 #include "Math/Functions/Integration.hpp"
@@ -246,30 +246,68 @@ M::Function<O, O> LineIntegral(const M::Function<O, Is...>& f,
 
 template <M::IsVector O, M::Scalar... Is>
 M::Function<M::ScalarType<O>, M::ScalarType<O>> LineIntegral(const M::Function<O, Is...>& f,
-    const M::Function<M::Vector<sizeof...(Is), M::ScalarType<O>>, M::ScalarType<O>>& c,
+    const M::Function<M::Vector<sizeof...(Is), M::ScalarType<O>>, M::ScalarType<O>>& r,
     M::ScalarType<O> lowerBound, M::ScalarType<O> dx = 0.001f,
     M::IntegrationMethod method = M::IntegrationMethod::Midpoint)
 {
-    auto cprime = M::Derivative(c, dx);
-    M::Function<M::ScalarType<O>, M::ScalarType<O>> eval = [f, c, cprime](M::ScalarType<O> t)
+    auto rprime = M::Derivative(r, dx);
+    M::Function<M::ScalarType<O>, M::ScalarType<O>> eval = [f, r, rprime](M::ScalarType<O> t)
     {
-        return [f, c, t, cprime]<size_t... Indices>(std::index_sequence<Indices...>)
-        { return f(c(t)(Indices)...).Dot(cprime(t)); }(std::index_sequence_for<Is...>{});
+        return [f, r, t, rprime]<size_t... Indices>(std::index_sequence<Indices...>)
+        { return f(r(t)(Indices)...).Dot(rprime(t)); }(std::index_sequence_for<Is...>{});
     };
 
     return M::Integral(eval, lowerBound, dx, method);
 }
+
+template <typename O, M::Scalar A, M::Scalar B>
+M::Function<O, A, B> DoubleIntegral(const M::Function<O, A, B>& f, A xLowerBound, B yUpperBound,
+    A dx = 0.001f, B dy = 0.0001f, M::IntegrationMethod method = M::IntegrationMethod::Midpoint)
+{
+
+    return [f, xLowerBound, yUpperBound, dx, dy, method](A x, A y)
+    {
+        return M::Integral(M::Function<O, B>{[f, xLowerBound, yUpperBound, dx, dy, method, x](float y)
+                               {
+                                   return M::Integral(M::Function<O, A>{[f, y](float x) { return f(x, y); }},
+                                       xLowerBound, dx, method)(x);
+                               }},
+            yUpperBound, dy, method)(y);
+    };
+}
+
+template <typename O, M::Scalar A, M::Scalar B>
+M::Function<O, A, B> DoubleIntegral(const M::Function<O, A, B>& f, const M::Function<A, B>& xLowerBound,
+    B yUpperBound, A dx = 0.001f, B dy = 0.0001f,
+    M::IntegrationMethod method = M::IntegrationMethod::Midpoint)
+{
+
+    return [f, xLowerBound, yUpperBound, dx, dy, method](A x, A y)
+    {
+        return M::Integral(M::Function<O, B>{[f, xLowerBound, yUpperBound, dx, dy, method, x](float y)
+                               {
+                                   return M::Integral(M::Function<O, A>{[f, y](float x) { return f(x, y); }},
+                                       xLowerBound(y), dx, method)(x);
+                               }},
+            yUpperBound, dy, method)(y);
+    };
+}
+
 inline void Test()
 {
     //TODO: rework vectors to support future k-vectors (watch zero to geo)
     //TODO: currently partial derivative only supports multi float inputs, no vector, quaternion, etc. do that.
     //
-
     M::Function<M::Vector<2>, float, float> f = [](float x, float y) { return M::Vector<2>{1, 2}; };
     M::Function<M::Vector<2>, float> c = [](float t)
     { return M::Vector<2>{3 * std::cos(t), 3 * std::sin(t)}; };
 
-    D::Log::Info(LineIntegral(f, c, 0.0f)(M::PI));
+    M::Function<float, float, float> h = [](float x, float y) { return x * x + y; };
+    D::Log::Info(h(c(5).x, c(5).y) - h(c(0).x, c(0).y));
+    D::Log::Info(LineIntegral(M::Gradient(h), c, 0)(5));
+    M::Function<float, float, float> d = [](float x, float y) { return x * y * y; };
+
+    D::Log::Info(DoubleIntegral(d, 0.0f, 0.0f)(2.0f, 1.0f));
 }
 
 } // namespace Sketch

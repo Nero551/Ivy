@@ -13,6 +13,6 @@ cd "$ROOT_DIR"
 
 xmake f -m release
 echo "Running benchmarks..."
-xmake run IvyBenchmarks --benchmark_out="$REPORT_FILE"
+xmake run Ivy.Benchmarks --benchmark_out="$REPORT_FILE"
 
 echo "Report saved to: $REPORT_FILE"

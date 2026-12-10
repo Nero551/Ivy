@@ -199,6 +199,7 @@ A chronological record of Ivy's weekly progress. Entries reflect what I worked o
 
 - switched components from inheritance-based to template-based
 - scalar valued line integral
+- vector valued line integral
 
 ---
 
