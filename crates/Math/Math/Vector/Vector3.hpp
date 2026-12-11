@@ -112,8 +112,8 @@ template <Scalar T> struct Vector<3, T>
 
     static constexpr Vector<3> FromCylindrical(const Cylindrical<T>& cylindrical)
     {
-        return {cylindrical.Magnitude * std::cos(cylindrical.Angle),
-            cylindrical.Magnitude * std::sin(cylindrical.Angle), cylindrical.Height};
+        return {cylindrical.RadialDistance * std::cos(cylindrical.Angle),
+            cylindrical.RadialDistance * std::sin(cylindrical.Angle), cylindrical.Height};
     }
 
     /** @brief Returns the squared length of the vector. */
@@ -187,7 +187,7 @@ template <Scalar T> struct Vector<3, T>
 
     constexpr Cylindrical<T> ToCylindrical() const
     {
-        return {Magnitude(), std::atan2(y, x), z};
+        return {std::sqrt(x * x + y * y), std::atan2(y, x), z};
     }
 
     /** @brief Compares the vector against another using an error tolerance. */

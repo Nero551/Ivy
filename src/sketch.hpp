@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Diagnostics/Log.hpp"
-#include "Math/Common/Logarithms.hpp"
 #include "Math/Functions/Differentiation.hpp"
 #include "Math/Functions/Function.hpp"
 #include "Math/Functions/Integration.hpp"
@@ -13,6 +12,7 @@
 #include <cmath>
 #include <concepts>
 #include <cstddef>
+#include <numbers>
 #include <ostream>
 #include <string>
 #include <utility>
