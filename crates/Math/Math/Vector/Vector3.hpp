@@ -5,9 +5,11 @@
 #include "Math/Common/Comparison.hpp"
 #include "Math/Common/Constants.hpp"
 #include "Math/Common/Interpolation.hpp"
+#include "Math/Coordinates/Cylindrical.hpp"
 #include "Math/Coordinates/Spherical.hpp"
 #include "Math/Scalar.hpp"
 #include "Vectors.hpp"
+#include <cmath>
 
 namespace Ivy::M
 {
@@ -108,6 +110,12 @@ template <Scalar T> struct Vector<3, T>
             m * std::cos(spherical.Elevation) * std::sin(spherical.Azimuth)};
     }
 
+    static constexpr Vector<3> FromCylindrical(const Cylindrical<T>& cylindrical)
+    {
+        return {cylindrical.Magnitude * std::cos(cylindrical.Angle),
+            cylindrical.Magnitude * std::sin(cylindrical.Angle), cylindrical.Height};
+    }
+
     /** @brief Returns the squared length of the vector. */
     constexpr T MagnitudeSquared() const
     {
@@ -175,6 +183,11 @@ template <Scalar T> struct Vector<3, T>
     constexpr Spherical<T> ToSpherical() const
     {
         return {Elevation(), Azimuth(), Magnitude()};
+    }
+
+    constexpr Cylindrical<T> ToCylindrical() const
+    {
+        return {Magnitude(), std::atan2(y, x), z};
     }
 
     /** @brief Compares the vector against another using an error tolerance. */
